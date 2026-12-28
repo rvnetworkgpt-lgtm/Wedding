@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khadija &amp; Sajid engagement invitation</title>
-<meta name="claude:search" content="A digital engagement invitation for Khadija and Sajid on 30 December 2026. Guests tap a seal to open it, scroll through the invitation, scratch to reveal the date, see a live countdown, the venue with a maps link and family contact numbers. Plum night sky, pearl and rose gold, with floating butterflies and sparkles, like an animated wedding e-invite.">
+<meta name="claude:search" content="A digital engagement invitation for Khadija and Sajid on 30 December 2026. Guests tap a seal to open it, scroll through the invitation, scratch to reveal the date, see that the day is today, the venue with a maps link and family contact numbers. Plum night sky, pearl and rose gold, with floating butterflies and sparkles, like an animated wedding e-invite.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
@@ -125,11 +125,9 @@ section{min-height:100svh;display:grid;place-items:center;padding:64px 16px;posi
 .scratch canvas{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);border-radius:50%;touch-action:none;cursor:grab;transition:opacity 1s}
 .scratch.done canvas{opacity:0;pointer-events:none}
 .s3 .hint{margin-top:22px}
-.count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:400px;margin:40px auto 0}
-.count div{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;align-content:center;border:1px solid rgba(240,214,204,.6);
-  background:radial-gradient(circle at 50% 30%,rgba(255,240,246,.14),rgba(44,33,50,.5));box-shadow:0 0 0 4px rgba(44,33,50,.5),0 0 0 5px rgba(240,214,204,.25)}
-.count b{font:500 clamp(22px,7vw,30px)/1 Cinzel,serif;color:#fff4f6;text-shadow:var(--glow)}
-.count small{font:500 10px DM Sans,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--blush);margin-top:4px}
+.today{display:inline-block;margin:40px auto 0;padding:14px 46px 16px;border-radius:999px;border:1px solid rgba(240,214,204,.6);
+  background:radial-gradient(circle at 50% 30%,rgba(255,240,246,.14),rgba(44,33,50,.5));box-shadow:0 0 0 4px rgba(44,33,50,.5),0 0 0 5px rgba(240,214,204,.25),0 0 30px rgba(240,214,204,.18)}
+.today b{display:block;font-family:"Great Vibes",cursive;font-weight:400;font-size:clamp(46px,13vw,60px);line-height:1;color:#fff4f6;text-shadow:var(--glow)}
 
 /* ---------- slide 4 ---------- */
 .card{position:relative;padding:44px 24px 36px;border-radius:22px;overflow:hidden;border:1px solid rgba(240,214,204,.6);
@@ -237,12 +235,7 @@ footer .nogift .ng2{display:block;margin-top:10px;font:500 13px/1.4 Cinzel,serif
         <canvas id="scr" aria-label="Scratch to reveal the date"></canvas>
       </div>
       <div class="cap hint rv d3" id="shint">Scratch gently to reveal</div>
-      <div class="count rv d4" aria-label="Countdown">
-        <div><b id="cd">--</b><small>Days</small></div>
-        <div><b id="ch">--</b><small>Hours</small></div>
-        <div><b id="cm">--</b><small>Mins</small></div>
-        <div><b id="cs">--</b><small>Secs</small></div>
-      </div>
+      <div class="today rv d4"><b>Today</b></div>
     </div>
   </section>
 
@@ -392,18 +385,6 @@ footer .nogift .ng2{display:block;margin-top:10px;font:500 13px/1.4 Cinzel,serif
   document.fonts.ready.then(paint);
   paint();
   new ResizeObserver(() => { if (!done) paint(); }).observe(box);
-
-  /* countdown to 30 Dec 2026, 7:00 PM IST */
-  const target = Date.parse('2026-12-30T19:00:00+05:30');
-  const pad = v => String(v).padStart(2,'0');
-  const tick = () => {
-    let s = Math.max(0, Math.floor((target - Date.now())/1000));
-    document.getElementById('cd').textContent = pad(Math.floor(s/86400)); s %= 86400;
-    document.getElementById('ch').textContent = pad(Math.floor(s/3600)); s %= 3600;
-    document.getElementById('cm').textContent = pad(Math.floor(s/60));
-    document.getElementById('cs').textContent = pad(s % 60);
-  };
-  tick(); setInterval(tick, 1000);
 }
 </script>
 </body>
