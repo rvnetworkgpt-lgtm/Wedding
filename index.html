@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khadija &amp; Sajid engagement invitation</title>
-<meta name="claude:search" content="A digital engagement invitation for Khadija and Sajid on 30 December 2026. Guests tap a seal to open it, scroll through the invitation, scratch to reveal the date, see that the day is today, the venue with a maps link and family contact numbers. Plum night sky, pearl and rose gold, with floating butterflies and sparkles, like an animated wedding e-invite.">
+<meta name="claude:search" content="A digital engagement invitation for Khadija and Sajid on 30 December 2026. Guests tap a seal to open it, scroll through the invitation, see the date, see that the day is today, the venue with a maps link and family contact numbers. Plum night sky, pearl and rose gold, with floating butterflies and sparkles, like an animated wedding e-invite.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
@@ -122,9 +122,6 @@ section{min-height:100svh;display:grid;place-items:center;padding:64px 16px;posi
 .face .day{font:500 15px Cinzel,serif;letter-spacing:.3em;color:var(--blush)}
 .face .num{font:500 clamp(70px,22vw,96px)/1 Cinzel,serif}
 .face .mon{font:500 clamp(22px,6vw,28px)/1.2 Cinzel,serif;letter-spacing:.18em}
-.scratch canvas{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);border-radius:50%;touch-action:none;cursor:grab;transition:opacity 1s}
-.scratch.done canvas{opacity:0;pointer-events:none}
-.s3 .hint{margin-top:22px}
 .today{display:inline-block;margin:40px auto 0;padding:14px 46px 16px;border-radius:999px;border:1px solid rgba(240,214,204,.6);
   background:radial-gradient(circle at 50% 30%,rgba(255,240,246,.14),rgba(44,33,50,.5));box-shadow:0 0 0 4px rgba(44,33,50,.5),0 0 0 5px rgba(240,214,204,.25),0 0 30px rgba(240,214,204,.18)}
 .today b{display:block;font-family:"Great Vibes",cursive;font-weight:400;font-size:clamp(46px,13vw,60px);line-height:1;color:#fff4f6;text-shadow:var(--glow)}
@@ -232,10 +229,8 @@ footer .nogift .ng2{display:block;margin-top:10px;font:500 13px/1.4 Cinzel,serif
           <div class="mon serif">December</div>
           <div class="day" style="letter-spacing:.4em">2026</div>
         </div>
-        <canvas id="scr" aria-label="Scratch to reveal the date"></canvas>
       </div>
-      <div class="cap hint rv d3" id="shint">Scratch gently to reveal</div>
-      <div class="today rv d4"><b>Today</b></div>
+      <div class="today rv d3"><b>Today</b></div>
     </div>
   </section>
 
@@ -343,48 +338,6 @@ footer .nogift .ng2{display:block;margin-top:10px;font:500 13px/1.4 Cinzel,serif
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .15});
   document.querySelectorAll('.rv').forEach(el => io.observe(el));
 
-  /* scratch to reveal */
-  const box = document.getElementById('scratch'), cv = document.getElementById('scr'), cx = cv.getContext('2d');
-  let drawing = false, done = false, moves = 0;
-  const paint = () => {
-    const r = devicePixelRatio || 1, w = cv.clientWidth;
-    cv.width = cv.height = w * r; cx.setTransform(r,0,0,r,0,0);
-    const g = cx.createRadialGradient(w*.4, w*.35, 10, w/2, w/2, w*.7);
-    g.addColorStop(0,'#fbeef0'); g.addColorStop(.5,'#d9c2cf'); g.addColorStop(1,'#9d8399');
-    cx.fillStyle = g; cx.fillRect(0,0,w,w);
-    for (let i = 0; i < 160; i++) {
-      cx.fillStyle = `rgba(255,255,255,${Math.random()*.8})`;
-      cx.beginPath(); cx.arc(Math.random()*w, Math.random()*w, Math.random()*1.6, 0, 6.28); cx.fill();
-    }
-    cx.textAlign = 'center'; cx.fillStyle = '#5b4458';
-    cx.font = `500 ${w*.075}px Cinzel, serif`; cx.fillText('SCRATCH', w/2, w*.47);
-    cx.font = `400 ${w*.12}px "Great Vibes", cursive`; cx.fillText('to reveal', w/2, w*.62);
-  };
-  const finish = () => {
-    if (done) return; done = true;
-    box.classList.add('done');
-    document.getElementById('shint').textContent = 'Wednesday, 30 December 2026';
-  };
-  const check = () => {
-    const d = cx.getImageData(0,0,cv.width,cv.height).data;
-    let clear = 0, n = 0;
-    for (let i = 3; i < d.length; i += 64) { n++; if (d[i] === 0) clear++; }
-    if (clear/n > .42) finish();
-  };
-  const scratch = e => {
-    if (!drawing || done) return;
-    const b = cv.getBoundingClientRect(), w = cv.clientWidth;
-    cx.globalCompositeOperation = 'destination-out';
-    cx.beginPath(); cx.arc(e.clientX - b.left, e.clientY - b.top, w*.09, 0, 6.28); cx.fill();
-    cx.globalCompositeOperation = 'source-over';
-    if (++moves % 12 === 0) check();
-  };
-  cv.addEventListener('pointerdown', e => { drawing = true; cv.setPointerCapture(e.pointerId); scratch(e); });
-  cv.addEventListener('pointermove', scratch);
-  addEventListener('pointerup', () => { drawing = false; });
-  document.fonts.ready.then(paint);
-  paint();
-  new ResizeObserver(() => { if (!done) paint(); }).observe(box);
 }
 </script>
 </body>
